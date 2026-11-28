@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Helvi Smart Test</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #7c3aed, #2563eb 50%, #06b6d4);
+    display: flex; align-items: center; justify-content: center; padding: 16px; color: #1e293b;
+  }
+  .card { background: #fff; border-radius: 24px; padding: 28px; width: 100%; max-width: 580px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  h1 { margin: 0 0 6px; font-size: 26px; text-align: center; }
+  .sub { text-align: center; color: #64748b; margin: 0 0 22px; font-size: 14px; }
+  .screen { display: none; }
+  .screen.aktif { display: block; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 14px; }
+  input, select { width: 100%; padding: 12px 14px; font-size: 16px; border: 2px solid #cbd5e1; border-radius: 12px; background: #f8fafc; }
+  .btn { display: block; width: 100%; margin-top: 14px; padding: 14px; font-size: 18px; font-weight: 700; border: none; border-radius: 14px; background: #7c3aed; color: #fff; cursor: pointer; }
+  .btn:hover { background: #6d28d9; }
+  .btn.kedua { background: #e2e8f0; color: #1e293b; }
+  .btn.kedua:hover { background: #cbd5e1; }
+  .note { margin-top: 18px; padding: 12px 14px; background: #fef9c3; border-radius: 12px; font-size: 13px; line-height: 1.5; color: #713f12; }
+  .progress { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+  .progress > div { height: 100%; background: linear-gradient(90deg, #22c55e, #06b6d4); width: 0; transition: width .3s; }
+  .meta { display: flex; justify-content: space-between; font-size: 13px; color: #64748b; margin-bottom: 16px; }
+  .kat { display: inline-block; background: #ede9fe; color: #6d28d9; padding: 4px 10px; border-radius: 99px; font-weight: 700; font-size: 12px; }
+  .soal { font-size: 19px; font-weight: 600; line-height: 1.45; margin: 12px 0; }
+  .visual { font-size: 30px; text-align: center; background: #f1f5f9; border-radius: 16px; padding: 18px 10px; margin-bottom: 16px; word-break: break-word; line-height: 1.5; min-height: 20px; }
+  .visual:empty { display: none; }
+  .opsi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt { padding: 14px 8px; font-size: 18px; font-weight: 700; border: 2px solid #cbd5e1; border-radius: 14px; background: #fff; cursor: pointer; color: #1e293b; word-break: break-word; }
+  .opt:hover:not(:disabled) { border-color: #7c3aed; background: #faf5ff; }
+  .opt:disabled { cursor: default; }
+  .opt.benar { border-color: #16a34a; background: #dcfce7; }
+  .opt.salah { border-color: #dc2626; background: #fee2e2; }
+  .fb { min-height: 24px; margin-top: 12px; text-align: center; font-weight: 700; }
+  .skor-besar { font-size: 56px; font-weight: 800; text-align: center; color: #7c3aed; margin: 6px 0 0; }
+  .iq-besar { font-size: 22px; font-weight: 800; text-align: center; color: #1e293b; margin-top: 4px; }
+  .label { text-align: center; font-size: 18px; font-weight: 700; margin-bottom: 14px; }
+  .bar-row { margin: 10px 0; font-size: 14px; }
+  .bar-row .top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .bar { height: 12px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; background: linear-gradient(90deg, #7c3aed, #06b6d4); }
+  textarea { width: 100%; height: 150px; margin-top: 16px; padding: 10px; font-size: 13px; border: 2px solid #cbd5e1; border-radius: 12px; font-family: inherit; background: #f8fafc; }
+  .kecil { font-size: 12px; color: #64748b; margin-top: 6px; text-align: center; }
+  @media (max-width: 420px) { .opsi { grid-template-columns: 1fr; } .soal { font-size: 17px; } }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <!-- MULAI -->
+  <div id="layar-mulai" class="screen aktif">
+    <h1>🧩 Helvi Smart Test</h1>
+    <p class="sub">20 soal per kelompok usia: pola, angka, analogi, logika, berhitung, ruang, dan memori</p>
+    <label for="nama">Nama peserta</label>
+    <input id="nama" type="text" placeholder="Contoh: Rafi" maxlength="30">
+    <label for="usia">Kelompok usia</label>
+    <select id="usia">
+      <option value="6-8">6 – 8 tahun</option>
+      <option value="9-11" selected>9 – 11 tahun</option>
+      <option value="12-14">12 – 14 tahun</option>
+      <option value="15-17">15 – 17 tahun (remaja)</option>
+      <option value="18-34">18 – 34 tahun (dewasa muda)</option>
+      <option value="35-54">35 – 54 tahun (dewasa)</option>
+      <option value="55+">55 tahun ke atas (dewasa lanjut)</option>
+    </select>
+    <button class="btn" id="btn-mulai">Mulai Tes</button>
+    <div class="note">
+      ⚠️ Tes ini untuk hiburan dan stimulasi belajar. Skor IQ yang ditampilkan adalah <b>estimasi</b> dengan norma
+      <b>provisional</b> (belum dikalibrasi pada sampel anak Indonesia), sehingga <b>bukan</b> hasil psikometri resmi dan tidak
+      menggantikan pemeriksaan psikolog.
+    </div>
+  </div>
+
+  <!-- SOAL -->
+  <div id="layar-soal" class="screen">
+    <div class="progress"><div id="bar-progress"></div></div>
+    <div class="meta"><span id="nomor"></span><span id="nama-tampil"></span></div>
+    <span class="kat" id="kat"></span>
+    <div class="soal" id="soal"></div>
+    <div class="visual" id="visual"></div>
+    <div class="opsi" id="opsi"></div>
+    <div class="fb" id="fb"></div>
+    <button class="btn" id="btn-next" style="display:none">Lanjut ➜</button>
+  </div>
+
+  <!-- HASIL -->
+  <div id="layar-hasil" class="screen">
+    <h1>🏆 Hasil Tes</h1>
+    <p class="sub" id="ringkas-nama"></p>
+    <div class="skor-besar" id="skor"></div>
+    <div class="kecil">jawaban benar (skor mentah)</div>
+    <div class="iq-besar" id="iq"></div>
+    <div class="kecil" id="iq-detail"></div>
+    <div class="label" id="label-hasil" style="margin-top:12px"></div>
+    <div id="rincian"></div>
+    <textarea id="teks-hasil" readonly></textarea>
+    <button class="btn" id="btn-salin">📋 Salin Hasil</button>
+    <button class="btn kedua" id="btn-ulang">🔁 Ulangi Tes</button>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+   1. BANK SOAL (79 soal, soal orisinal, bukan dari tes berhak cipta)
+   id, kategori, tingkat (1 mudah, 2 sedang, 3 sulit),
+   pertanyaan, visual (atau null), pilihan, indeks jawaban,
+   m = durasi tampil visual (ms) untuk soal memori
+   ========================================================= */
+const BANK = [
+  {id:1,c:'Pola',d:1,q:'Lanjutkan pola berikut:',s:'🔺 🔵 🔺 🔵 ❓',o:['🔺','🔵','⭐','🟥'],a:0},
+  {id:2,c:'Pola',d:1,q:'Lanjutkan pola berikut:',s:'🐶 🐱 🐶 🐱 🐶 ❓',o:['🐭','🐱','🐶','🐰'],a:1},
+  {id:3,c:'Pola',d:2,q:'Lanjutkan pola berikut:',s:'🟢 🟡 🔴 🟢 🟡 ❓',o:['🔴','🟢','🟡','🔵'],a:0},
+  {id:4,c:'Pola',d:2,q:'Lanjutkan pola berikut:',s:'⭐ ⭐ 🌙 ⭐ ⭐ 🌙 ⭐ ❓',o:['⭐','🌙','☀️','🔥'],a:0},
+  {id:5,c:'Pola',d:3,q:'Lanjutkan pola berikut:',s:'🔴 🔴 🔵 🔴 🔴 🔵 🔴 🔴 ❓',o:['🔴','🔵','🟢','🟡'],a:1},
+  {id:6,c:'Angka',d:1,q:'Angka berikutnya dari deret ini?',s:'2, 4, 6, 8, ❓',o:['9','10','12','11'],a:1},
+  {id:7,c:'Angka',d:1,q:'Angka berikutnya dari deret ini?',s:'5, 10, 15, 20, ❓',o:['22','30','25','24'],a:2},
+  {id:8,c:'Angka',d:2,q:'Angka berikutnya dari deret ini?',s:'2, 4, 8, 16, ❓',o:['24','30','32','36'],a:2},
+  {id:9,c:'Angka',d:2,q:'Angka berikutnya dari deret ini?',s:'1, 4, 9, 16, 25, ❓',o:['30','32','36','49'],a:2},
+  {id:10,c:'Angka',d:2,q:'Angka berikutnya dari deret ini?',s:'3, 6, 11, 18, 27, ❓',o:['36','38','40','45'],a:1},
+  {id:11,c:'Angka',d:3,q:'Angka berikutnya dari deret ini?',s:'1, 1, 2, 3, 5, 8, ❓',o:['10','11','12','13'],a:3},
+  {id:12,c:'Angka',d:3,q:'Angka berikutnya dari deret ini?',s:'2, 3, 5, 7, 11, ❓',o:['12','13','14','15'],a:1},
+  {id:13,c:'Angka',d:3,q:'Angka berikutnya dari deret ini?',s:'100, 95, 85, 70, ❓',o:['55','50','45','60'],a:1},
+  {id:14,c:'Angka',d:1,q:'Angka berikutnya dari deret ini?',s:'40, 35, 30, ❓',o:['20','25','28','35'],a:1},
+  {id:15,c:'Angka',d:2,q:'Isi angka yang hilang:',s:'7, 14, ❓, 28',o:['18','21','24','35'],a:1},
+  {id:16,c:'Analogi',d:1,q:'Kucing : Mengeong = Anjing : ...',s:null,o:['Mengembik','Menggonggong','Berkokok','Mengaum'],a:1},
+  {id:17,c:'Analogi',d:1,q:'Mata : Melihat = Telinga : ...',s:null,o:['Mencium','Mendengar','Merasa','Berbicara'],a:1},
+  {id:18,c:'Analogi',d:1,q:'Jari : Tangan = Daun : ...',s:null,o:['Akar','Pohon','Buah','Bunga'],a:1},
+  {id:19,c:'Bahasa',d:1,q:'Lawan kata dari "RINGAN" adalah...',s:null,o:['Mudah','Cepat','Berat','Besar'],a:2},
+  {id:20,c:'Bahasa',d:1,q:'Lawan kata dari "MASUK" adalah...',s:null,o:['Datang','Keluar','Tutup','Dalam'],a:1},
+  {id:21,c:'Bahasa',d:2,q:'Persamaan kata (sinonim) dari "CERDAS" adalah...',s:null,o:['Malas','Pintar','Lambat','Takut'],a:1},
+  {id:22,c:'Analogi',d:2,q:'Dokter : Rumah sakit = Guru : ...',s:null,o:['Buku','Sekolah','Murid','Kapur'],a:1},
+  {id:23,c:'Analogi',d:2,q:'Roda : Sepeda = Sayap : ...',s:null,o:['Burung','Terbang','Bulu','Langit'],a:0},
+  {id:24,c:'Analogi',d:3,q:'Buku : Membaca = Pisau : ...',s:null,o:['Memotong','Tajam','Dapur','Logam'],a:0},
+  {id:25,c:'Analogi',d:3,q:'Air : Es = Susu : ...',s:null,o:['Keju','Sapi','Putih','Minum'],a:0},
+  {id:26,c:'Logika',d:1,q:'Mana yang berbeda dari yang lain?',s:null,o:['Apel','Jeruk','Pisang','Meja'],a:3},
+  {id:27,c:'Logika',d:1,q:'Mana yang berbeda dari yang lain?',s:null,o:['Kucing','Sapi','Kelinci','Ular'],a:3},
+  {id:28,c:'Logika',d:2,q:'Mana yang berbeda dari yang lain?',s:null,o:['Senin','Selasa','Rabu','Mei'],a:3},
+  {id:29,c:'Logika',d:1,q:'Ani lebih tinggi dari Budi. Budi lebih tinggi dari Cici. Siapa yang paling pendek?',s:null,o:['Ani','Budi','Cici','Tidak tahu'],a:2},
+  {id:30,c:'Logika',d:2,q:'Semua kucing bisa memanjat. Mimi adalah kucing. Kesimpulan yang benar adalah...',s:null,o:['Mimi tidak bisa memanjat','Mimi bisa memanjat','Mimi bukan kucing','Tidak bisa disimpulkan'],a:1},
+  {id:31,c:'Logika',d:2,q:'Rina lebih tua dari Sari. Sari lebih tua dari Tono. Siapa yang paling muda?',s:null,o:['Rina','Sari','Tono','Tidak tahu'],a:2},
+  {id:32,c:'Logika',d:3,q:'Semua burung punya sayap. Pernyataan yang pasti benar adalah...',s:null,o:['Semua hewan adalah burung','Semua burung punya sayap','Hanya burung yang punya sayap','Tidak ada hewan bersayap'],a:1},
+  {id:33,c:'Logika',d:3,q:'Jika hari ini Senin, 10 hari lagi jatuh pada hari apa?',s:null,o:['Rabu','Kamis','Jumat','Sabtu'],a:1},
+  {id:34,c:'Logika',d:3,q:'Ayah 4 tahun lebih tua dari Ibu. Ibu berusia 30 tahun. Berapa usia Ayah?',s:null,o:['26','30','34','36'],a:2},
+  {id:35,c:'Berhitung',d:1,q:'Ada 8 permen. 3 permen dimakan. Sisa permen ada berapa?',s:null,o:['4','5','6','11'],a:1},
+  {id:36,c:'Berhitung',d:1,q:'Ada 6 burung di pohon. 2 terbang pergi, lalu 3 datang. Sekarang ada berapa burung?',s:null,o:['5','7','9','11'],a:1},
+  {id:37,c:'Berhitung',d:2,q:'Ada 3 kotak, tiap kotak berisi 4 bola. Lalu 5 bola diambil. Sisa bola ada berapa?',s:null,o:['5','7','12','17'],a:1},
+  {id:38,c:'Berhitung',d:2,q:'Harga 1 buku Rp 5.000. Ali membeli 4 buku dan membayar Rp 25.000. Berapa kembaliannya?',s:null,o:['Rp 0','Rp 5.000','Rp 10.000','Rp 15.000'],a:1},
+  {id:39,c:'Berhitung',d:2,q:'Budi punya 12 kelereng. Sepertiganya ia berikan kepada Ani. Sekarang Budi punya berapa kelereng?',s:null,o:['4','6','8','9'],a:2},
+  {id:40,c:'Berhitung',d:3,q:'Kereta berangkat pukul 09.15 dan tiba pukul 11.00. Berapa lama perjalanannya?',s:null,o:['1 jam 30 menit','1 jam 45 menit','2 jam','1 jam 15 menit'],a:1},
+  {id:41,c:'Berhitung',d:3,q:'Berapa rata-rata dari angka 4, 6, 8, 10, 12?',s:null,o:['6','7','8','9'],a:2},
+  {id:42,c:'Ruang',d:1,q:'Sebuah kubus memiliki berapa sisi?',s:null,o:['4','6','8','12'],a:1},
+  {id:43,c:'Ruang',d:1,q:'Bentuk apa yang memiliki 3 sudut?',s:null,o:['Persegi','Segitiga','Lingkaran','Persegi panjang'],a:1},
+  {id:44,c:'Ruang',d:2,q:'Bayangan (cermin) dari huruf "b" adalah...',s:null,o:['d','p','q','b'],a:0},
+  {id:45,c:'Ruang',d:2,q:'Jaring-jaring kubus terdiri dari berapa persegi?',s:null,o:['4','5','6','8'],a:2},
+  {id:46,c:'Pola',d:2,q:'Lanjutkan pola berikut:',s:'⬛ ⬜ ⬛ ⬜ ⬛ ⬜ ⬛ ❓',o:['⬛','⬜','🟦','🔺'],a:1},
+  {id:47,c:'Pola',d:1,q:'Lanjutkan pola huruf berikut:',s:'A B A B ❓',o:['A','B','C','D'],a:0},
+  {id:48,c:'Logika',d:2,q:'Mana yang bukan perabot rumah?',s:null,o:['Kursi','Meja','Lemari','Sepatu'],a:3},
+  {id:49,c:'Memori',d:1,q:'Berapa buah berwarna merah tadi?',s:'🍎 🍌 🍇 🍓 🍎',o:['1','2','3','4'],a:2,m:5000},
+  {id:50,c:'Memori',d:2,q:'Hewan apa yang muncul tepat sebelum 🐟 tadi?',s:'🐶 🐱 🐰 🐶 🐟',o:['🐶','🐱','🐰','🐟'],a:0,m:5000},
+  {id:51,c:'Memori',d:2,q:'Angka kedua tadi adalah...',s:'3   5   2   8',o:['3','5','2','8'],a:1,m:4000},
+  {id:52,c:'Memori',d:3,q:'Angka ketiga dari belakang tadi adalah...',s:'7   1   9   4   6',o:['1','4','9','6'],a:2,m:5000},
+  {id:53,c:'Memori',d:3,q:'Huruf keempat tadi adalah...',s:'B   K   M   P',o:['M','K','P','B'],a:2,m:4000},
+  {id:54,c:'Memori',d:3,q:'Berapa kali 🔵 muncul tadi?',s:'🔵 🟢 🔵 🟡 🔵 🟢',o:['1','2','3','4'],a:2,m:5000},
+  {id:55,c:'Berhitung',d:1,q:'Ada 2 pasang sepatu. Berapa jumlah sepatu semuanya?',s:null,o:['2','3','4','6'],a:2},
+  {id:56,c:'Ruang',d:2,q:'Kamu menghadap utara, lalu berbalik 180 derajat. Sekarang kamu menghadap ke arah...',s:null,o:['Selatan','Timur','Barat','Utara'],a:0},
+  {id:57,c:'Pola',d:2,q:'Huruf berikutnya dari deret ini adalah...',s:'A  C  F  J  O  ❓',o:['S','T','U','V'],a:2},
+  {id:58,c:'Pola',d:3,q:'Huruf berikutnya dari deret ini adalah...',s:'Z  X  U  Q  ❓',o:['M','L','K','N'],a:1},
+  {id:59,c:'Angka',d:3,q:'Angka berikutnya dari deret ini?',s:'3, 4, 6, 9, 13, 18, ❓',o:['22','23','24','25'],a:2},
+  {id:60,c:'Angka',d:3,q:'Angka berikutnya dari deret ini?',s:'2, 6, 12, 20, 30, ❓',o:['40','42','44','48'],a:1},
+  {id:61,c:'Analogi',d:3,q:'Senang : Gembira = Sedih : ...',s:null,o:['Marah','Duka','Takut','Lelah'],a:1},
+  {id:62,c:'Analogi',d:2,q:'Pensil : Menulis = Gunting : ...',s:null,o:['Mengukur','Memotong','Mewarnai','Melipat'],a:1},
+  {id:63,c:'Analogi',d:3,q:'Kaki : Sepatu = Tangan : ...',s:null,o:['Sendok','Sarung tangan','Topi','Syal'],a:1},
+  {id:64,c:'Analogi',d:3,q:'Penulis : Buku = Pelukis : ...',s:null,o:['Kanvas','Lukisan','Kuas','Galeri'],a:1},
+  {id:65,c:'Bahasa',d:2,q:'Manakah kata yang paling berbeda?',s:null,o:['Senang','Gembira','Riang','Marah'],a:3},
+  {id:66,c:'Logika',d:3,q:'Jika semua A adalah B, dan semua B adalah C, maka pernyataan yang pasti benar adalah...',s:null,o:['Semua C adalah A','Semua A adalah C','Semua C adalah B','Tidak ada A yang C'],a:1},
+  {id:67,c:'Logika',d:3,q:'Di kelas ada 20 siswa suka bola, 15 suka renang, dan 5 suka keduanya. Berapa siswa yang hanya suka bola?',s:null,o:['5','10','15','20'],a:2},
+  {id:68,c:'Logika',d:3,q:'Tika berdiri di kiri Budi. Budi di kiri Dani. Dani di kiri Eka. Siapa yang paling kanan?',s:null,o:['Tika','Budi','Dani','Eka'],a:3},
+  {id:69,c:'Berhitung',d:3,q:'Pensil harganya Rp 2.000 per buah. Untuk pembelian lebih dari 5 buah diskon 20%. Berapa yang dibayar untuk 10 pensil?',s:null,o:['Rp 16.000','Rp 18.000','Rp 20.000','Rp 14.000'],a:0},
+  {id:70,c:'Berhitung',d:3,q:'Sebuah mobil melaju 60 km per jam. Jarak yang ditempuh 150 km. Berapa jam waktu tempuhnya?',s:null,o:['2 jam','2,5 jam','3 jam','2 jam 15 menit'],a:1},
+  {id:71,c:'Berhitung',d:2,q:'Suatu bilangan dikali 3, lalu ditambah 4, hasilnya 25. Berapa bilangan itu?',s:null,o:['5','6','7','8'],a:2},
+  {id:72,c:'Ruang',d:3,q:'Sebuah persegi panjang berukuran panjang 8 cm dan lebar 3 cm. Berapa keliling persegi panjang tersebut?',s:null,o:['11 cm','16 cm','22 cm','24 cm'],a:2},
+  {id:73,c:'Ruang',d:2,q:'Berapa jumlah sudut (titik pojok) pada sebuah balok?',s:null,o:['6','8','12','4'],a:1},
+  {id:74,c:'Pola',d:2,q:'Lanjutkan pola berikut:',s:'⭐ 🌙 ☀️ ⭐ 🌙 ☀️ ⭐ ❓',o:['☀️','🌙','⭐','🔥'],a:1},
+  {id:75,c:'Angka',d:3,q:'Angka berikutnya dari deret ini?',s:'1, 2, 4, 7, 11, 16, ❓',o:['20','21','22','23'],a:2},
+  {id:76,c:'Memori',d:2,q:'Berapa kali 🌻 muncul tadi?',s:'🐸 🦋 🌻 🐸 🌻 🦋 🐸',o:['1','2','3','4'],a:1,m:5000},
+  {id:77,c:'Memori',d:3,q:'Angka pertama tadi adalah...',s:'K   9   P   3   M   7',o:['9','3','7','K'],a:0,m:5000},
+  {id:78,c:'Memori',d:3,q:'Berapa jenis bentuk yang berbeda muncul tadi?',s:'🔺 🔵 🔴 🔺 🔵 🟢',o:['2','3','4','6'],a:2,m:4000},
+  {id:79,c:'Ruang',d:2,q:'Sebuah segitiga sama sisi memiliki berapa sisi yang panjangnya sama?',s:null,o:['1','2','3','4'],a:2}
+];
+
+/* =========================================================
+   2. PAKET TES PER KELOMPOK USIA (20 soal per paket)
+   ========================================================= */
+const PAKET = {
+  '6-8':   { label: '6 – 8 tahun',   ids: [1,2,6,7,14,16,17,18,19,20,26,27,29,35,36,42,43,47,49,55] },
+  '9-11':  { label: '9 – 11 tahun',  ids: [3,4,8,9,10,15,21,22,23,28,30,31,37,38,39,44,45,46,50,51] },
+  '12-14': { label: '12 – 14 tahun', ids: [5,11,12,13,24,25,32,33,34,40,41,48,52,53,54,56,45,46,8,9] },
+  '15-17': { label: '15 – 17 tahun (remaja)', ids: [5,11,12,13,24,25,30,31,32,33,34,40,41,45,46,48,52,53,54,56] },
+  '18-34': { label: '18 – 34 tahun (dewasa muda)', ids: [11,12,13,24,25,32,33,34,40,59,60,61,64,66,67,68,70,75,78,71] },
+  '35-54': { label: '35 – 54 tahun (dewasa)', ids: [12,13,24,25,32,33,34,40,41,52,53,54,57,58,59,60,69,70,72,73] },
+  '55+': { label: '55 tahun ke atas (dewasa lanjut)', ids: [4,8,9,10,15,21,22,23,28,30,31,37,38,39,44,45,46,50,51,56] }
+};
+
+/* =========================================================
+   3. NORMA (PROVISIONAL / PLACEHOLDER)
+   Skala acuan (placeholder): theta populasi acuan = 0, simpang baku = 1.
+   Setelah ada data normatif per kelompok usia, ganti mu dan sd per kelompok.
+   ========================================================= */
+const REF = { mu: 0, sd: 1 };
+// Parameter kesulitan b per tingkat soal (placeholder, dalam skala logit).
+const BOBOT_TINGKAT = [-1.5, 0, 1.5];
+
+const MEMORI_DEFAULT_MS = 5000;
+const URUTAN_KAT = ['Pola','Angka','Analogi','Bahasa','Logika','Berhitung','Ruang','Memori'];
+
+let soal = [], idx = 0, skor = 0, statKat = {}, nama = 'Adik', usia = '9-11', terjawab = false, timer = null;
+let respons = [];
+
+const $ = id => document.getElementById(id);
+
+function tampil(layar) {
+  ['layar-mulai','layar-soal','layar-hasil'].forEach(l => $(l).classList.toggle('aktif', l === layar));
+}
+
+function mulai() {
+  nama = $('nama').value.trim() || 'Adik';
+  usia = $('usia').value;
+  soal = PAKET[usia].ids.map(id => BANK.find(b => b.id === id));
+  idx = 0; skor = 0; statKat = {}; respons = [];
+  $('nama-tampil').textContent = 'Nama: ' + nama;
+  tampil('layar-soal');
+  render();
+}
+
+function render() {
+  clearTimeout(timer);
+  const it = soal[idx];
+  terjawab = false;
+  $('nomor').textContent = 'Soal ' + (idx + 1) + ' / ' + soal.length;
+  $('bar-progress').style.width = (idx / soal.length * 100) + '%';
+  $('kat').textContent = it.c;
+  $('fb').textContent = '';
+  $('btn-next').style.display = 'none';
+  $('opsi').innerHTML = '';
+
+  if (it.m) {
+    // Soal memori: tampilkan rangsangan dulu, lalu sembunyikan
+    const ms = it.m || MEMORI_DEFAULT_MS;
+    $('visual').textContent = it.s;
+    $('soal').textContent = 'Perhatikan baik-baik, ' + (ms / 1000) + ' detik lagi akan disembunyikan...';
+    timer = setTimeout(() => {
+      $('visual').textContent = '🙈 Sekarang jawab dari ingatan:';
+      $('soal').textContent = it.q;
+      buatPilihan(it);
+    }, ms);
+  } else {
+    $('soal').textContent = it.q;
+    $('visual').textContent = it.s || '';
+    buatPilihan(it);
+  }
+}
+
+function buatPilihan(it) {
+  const box = $('opsi');
+  box.innerHTML = '';
+  it.o.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = t;
+    b.onclick = () => jawab(i);
+    box.appendChild(b);
+  });
+}
+
+function jawab(i) {
+  if (terjawab) return;
+  terjawab = true;
+  const it = soal[idx];
+  const benar = i === it.a;
+  if (benar) skor++;
+  respons.push({ it, benar });
+  statKat[it.c] = statKat[it.c] || { benar: 0, total: 0 };
+  statKat[it.c].total++;
+  if (benar) statKat[it.c].benar++;
+
+  const btns = document.querySelectorAll('.opt');
+  btns.forEach(b => b.disabled = true);
+  btns[it.a].classList.add('benar');
+  if (!benar) btns[i].classList.add('salah');
+  $('fb').textContent = benar ? '🎉 Hebat, benar!' : '💡 Belum tepat, tidak apa-apa. Lanjut ya!';
+  $('fb').style.color = benar ? '#16a34a' : '#dc2626';
+  $('btn-next').textContent = idx < soal.length - 1 ? 'Lanjut ➜' : 'Lihat Hasil 🏁';
+  $('btn-next').style.display = 'block';
+}
+
+function lanjut() {
+  idx++;
+  if (idx < soal.length) render();
+  else selesai();
+}
+
+/* =========================================================
+   4. PERHITUNGAN SKOR
+   a. Skor mentah = jumlah jawaban benar (0–20), hanya untuk tampilan
+   b. Kemampuan θ = EAP (Expected A Posteriori) dengan prior N(0,1),
+      model 3PL disederhanakan: a = 1, tebakan c = 1 / jumlah pilihan,
+      kesulitan b dari tingkat soal (BOBOT_TINGKAT)
+   c. z        = (θ − REF.mu) / REF.sd
+   d. Skor IQ  = 100 + 15 × z (deviation IQ), dibatasi 40–160
+   e. Rentang 95% = IQ ± 1,96 × 15 × SE / REF.sd
+   f. Persentil = Φ(z) × 100
+   ========================================================= */
+function erf(x) {
+  // Aproksimasi Abramowitz & Stegun 7.1.26
+  const s = x < 0 ? -1 : 1; x = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * x);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  return s * y;
+}
+function normCdf(z) { return 0.5 * (1 + erf(z / Math.SQRT2)); }
+
+// EAP (Expected A Posteriori) dengan prior normal standar.
+function estimasiTheta(respons) {
+  const grid = [];
+  for (let t = -4; t <= 4.0001; t += 0.05) grid.push(t);
+  const logs = grid.map(t => {
+    let logL = -0.5 * t * t;
+    respons.forEach(({ it, benar }) => {
+      const b = BOBOT_TINGKAT[it.d - 1];
+      const c = 1 / it.o.length;
+      const p = c + (1 - c) / (1 + Math.exp(-(t - b)));
+      logL += Math.log(benar ? p : 1 - p);
+    });
+    return logL;
+  });
+  const maxL = Math.max(...logs);
+  let sumW = 0, sumT = 0, sumT2 = 0;
+  grid.forEach((t, i) => {
+    const w = Math.exp(logs[i] - maxL);
+    sumW += w; sumT += w * t; sumT2 += w * t * t;
+  });
+  const mean = sumT / sumW;
+  const se = Math.sqrt(Math.max(0, sumT2 / sumW - mean * mean));
+  return { mean, se };
+}
+
+function hitungIQ(respons) {
+  const { mean, se } = estimasiTheta(respons);
+  const z = (mean - REF.mu) / REF.sd;
+  const seIQ = 15 * se / REF.sd;
+  const iqMentah = 100 + 15 * z;
+  const lo = Math.max(40, Math.round(iqMentah - 1.96 * seIQ));
+  const hi = Math.min(160, Math.round(iqMentah + 1.96 * seIQ));
+  const iq = Math.max(40, Math.min(160, Math.round(iqMentah)));
+  const persen = Math.round(normCdf(z) * 1000) / 10;
+  return { z, iq, lo, hi, persen, status: 'PROVISIONAL' };
+}
+
+function label(iq) {
+  if (iq >= 130) return '🌟 Sangat tinggi (estimasi)';
+  if (iq >= 115) return '🚀 Di atas rata-rata (estimasi)';
+  if (iq >= 85)  return '👍 Rata-rata (estimasi)';
+  if (iq >= 70)  return '🌱 Di bawah rata-rata (estimasi)';
+  return '📚 Disarankan asesmen lanjutan ke psikolog';
+}
+
+function selesai() {
+  const h = hitungIQ(respons);
+  $('ringkas-nama').textContent = 'Hasil untuk ' + nama + ' (usia ' + PAKET[usia].label + ')';
+  $('skor').textContent = skor + ' / 20';
+  $('iq').textContent = 'Skor IQ estimasi: ' + h.iq + '  (rentang 95%: ' + h.lo + ' – ' + h.hi + ')';
+  $('iq-detail').textContent = 'z = ' + h.z.toFixed(2) + '  •  persentil ≈ ' + h.persen + '  •  norma: ' + h.status;
+  $('label-hasil').textContent = label(h.iq);
+
+  const rincian = $('rincian');
+  rincian.innerHTML = '';
+  URUTAN_KAT.forEach(k => {
+    const s = statKat[k];
+    if (!s) return;
+    const p = Math.round(s.benar / s.total * 100);
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = '<div class="top"><span></span><span></span></div><div class="bar"><div></div></div>';
+    row.querySelector('.top span:first-child').textContent = k;
+    row.querySelector('.top span:last-child').textContent = s.benar + '/' + s.total + ' benar';
+    row.querySelector('.bar > div').style.width = p + '%';
+    rincian.appendChild(row);
+  });
+
+  let teks = 'HASIL HELVI SMART TEST\n';
+  teks += 'Nama: ' + nama + '\nKelompok usia: ' + PAKET[usia].label + '\n';
+  teks += 'Skor mentah: ' + skor + ' dari 20\n';
+  teks += 'Skor IQ estimasi: ' + h.iq + '  (rentang 95%: ' + h.lo + ' – ' + h.hi + ', z = ' + h.z.toFixed(2) + ', persentil ≈ ' + h.persen + ')\n';
+  teks += 'Status norma: ' + h.status + ' (belum dikalibrasi)\n';
+  teks += 'Kategori: ' + label(h.iq).replace(/^\S+\s/, '') + '\n\n';
+  teks += 'Rincian per kategori:\n';
+  URUTAN_KAT.forEach(k => { const s = statKat[k]; if (s) teks += '- ' + k + ': ' + s.benar + '/' + s.total + '\n'; });
+  teks += '\nCatatan: hasil ini hanya untuk hiburan dan stimulasi, bukan hasil psikometri resmi.';
+  $('teks-hasil').value = teks;
+  $('btn-salin').textContent = '📋 Salin Hasil';
+  tampil('layar-hasil');
+}
+
+async function salin() {
+  const area = $('teks-hasil');
+  try {
+    await navigator.clipboard.writeText(area.value);
+    $('btn-salin').textContent = '✅ Tersalin!';
+  } catch (e) {
+    area.focus(); area.select();
+    $('btn-salin').textContent = 'Tekan Ctrl+C / Cmd+C untuk menyalin';
+  }
+}
+
+$('btn-mulai').onclick = mulai;
+$('btn-next').onclick = lanjut;
+$('btn-salin').onclick = salin;
+$('btn-ulang').onclick = () => tampil('layar-mulai');
+</script>
+</body>
+</html>
