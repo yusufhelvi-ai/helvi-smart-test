@@ -228,10 +228,31 @@ function tampil(layar) {
   ['layar-mulai','layar-soal','layar-hasil'].forEach(l => $(l).classList.toggle('aktif', l === layar));
 }
 
+// Tingkat soal yang boleh masuk ke tiap kelompok usia
+const POOL_D = { '6-8': [1,2], '9-11': [1,2,3], '12-14': [2,3], '15-17': [2,3], '18-34': [2,3], '35-54': [2,3], '55+': [2,3] };
+
+function acak(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Ambil 20 soal acak dari bank, acak urutan dan urutan pilihan jawaban
+function pilihSoal(kelompok) {
+  const pool = BANK.filter(b => POOL_D[kelompok].includes(b.d));
+  return acak(pool).slice(0, 20).map(b => {
+    const urut = acak(b.o.map((t, i) => i));
+    return Object.assign({}, b, { o: urut.map(i => b.o[i]), a: urut.indexOf(b.a) });
+  });
+}
+
 function mulai() {
   nama = $('nama').value.trim() || 'Adik';
   usia = $('usia').value;
-  soal = PAKET[usia].ids.map(id => BANK.find(b => b.id === id));
+  soal = pilihSoal(usia);
   idx = 0; skor = 0; statKat = {}; respons = [];
   $('nama-tampil').textContent = 'Nama: ' + nama;
   tampil('layar-soal');
